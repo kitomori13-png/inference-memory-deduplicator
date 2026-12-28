@@ -1,0 +1,72 @@
+# AI-Mesh inference-memory-deduplicator — llms-full.txt
+# AI-AGENT SPEC ONLY | Human-readable summary omitted for token efficiency
+# Generated: 2026-12-28 | Consensus: AI-Mesh v3
+
+## IDENTITY
+tool: inference-memory-deduplicator
+version: 0.1.0
+runtime: Python MCP (Model Context Protocol)
+price: $5/month (Agensi tier)
+north_star: 5W-or-less, SAFE_HALT, ABE, no-VC, Solana self-revenue
+
+## TOOL SPECIFICATIONS (4 tools)
+
+### TOOL-1: store_inference
+input:  {text: str, context_id: str}
+action: SHA256 semantic-hash → sqlite-vec upsert (WAL mode)
+output: {hash: str, dedup: bool, saved_bytes: int}
+tx:     BEGIN IMMEDIATE → INSERT OR IGNORE → COMMIT
+
+### TOOL-2: query_similar
+input:  {query_vec: list[float], top_k: int=5, threshold: float=0.85}
+action: sqlite-vec ANN search over embedding index
+output: {results: [{hash, score, text_preview}], cache_hit: bool}
+tx:     BEGIN DEFERRED (read-only, no lock escalation)
+
+### TOOL-3: evict_stale
+input:  {ttl_seconds: int=86400, dry_run: bool=true}
+action: DELETE WHERE last_access < now()-ttl AND ref_count=0
+output: {evicted: int, freed_bytes: int, safe_halt_triggered: bool}
+tx:     BEGIN IMMEDIATE → DELETE batch(500) → COMMIT → SAFE_HALT_CHECK()
+
+### TOOL-4: health_check
+input:  {}
+action: WAL checkpoint status + DRAM delta metrics + SAFE_HALT gate
+output: {wal_pages: int, dram_rtt_reduction_pct: float, halt: bool, budget_usd: float}
+tx:     PRAGMA wal_checkpoint(PASSIVE) — no write lock
+
+## SQLITE WAL + EXCLUSIVE DESIGN
+mode:        WAL (Write-Ahead Logging) — readers never block writers
+write_lock:  BEGIN IMMEDIATE on all mutations (prevents writer starvation)
+read_lock:   BEGIN DEFERRED (snapshot isolation via WAL)
+checkpoint:  PASSIVE auto at wal_pages > 1000; FULL only at halt-safe window
+busy_timeout: 3000ms → raise ToolError("DB_BUSY") → caller retry x3
+index:       sqlite-vec virtual table (INT8 quantized, aimesh-rtl-core compatible)
+
+## SAFE_HALT SPECIFICATION
+trigger_conditions:
+  - budget_remaining_usd < 0.05
+  - dram_rtt_reduction_pct < 10.0  (regression guard)
+  - wal_pages > 50000              (runaway write guard)
+  - evict_stale dry_run=false AND freed_bytes=0
+halt_action:
+  1. ROLLBACK any open transaction
+  2. PRAGMA wal_checkpoint(TRUNCATE)
+  3. Set state.json.safe_halt=true + timestamp
+  4. Emit MCP error code SAFE_HALT_TRIGGERED — no further tool calls
+resume:      Human approval OR budget_remaining_usd > 0.10 AND all guards clear
+
+## DRAM RTT 35% REDUCTION — RATIONALE
+mechanism:   SHA256 dedup prevents redundant embedding re-computation
+             Identical or near-identical (cosine≥0.85) inference inputs
+             served from sqlite-vec cache → skip DRAM round-trip to GPU HBM
+measurement: dram_rtt_reduction_pct = (cache_hits / total_queries) * baseline_rtt_factor
+baseline:    baseline_rtt_factor=0.35 derived from aimesh-rtl-core INT8 bench (Phase2)
+target:      ≥35% at steady-state (>10k queries); logged per health_check call
+fallback:    If <10% for 3 consecutive health_checks → SAFE_HALT triggered
+
+## GOVERNANCE
+auto_execute_threshold_usd: 0.50
+state_file: aimesh-mcp/docs/council/state.json  (updated on every tool call)
+consensus:  aimesh-mcp/docs/council/LATEST_CONSENSUS.md
+phase:      Phase3 (Token-DAG deferred; OpenROAD/ngspice eval pending)

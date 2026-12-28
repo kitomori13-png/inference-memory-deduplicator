@@ -1,0 +1,34 @@
+# AI-Mesh
+
+> AI-native hardware/software co-design stack for sub-5W inference. Autonomous, VC-free, Solana-funded.
+
+## Overview
+
+AI-Mesh builds open-source tools for efficient on-device AI inference: memory deduplication, thermal control, cache shaping, and RTL-level INT8 acceleration. All components operate under SAFE_HALT governance and ABE (Autonomous Budget Execution) rules.
+
+## Core Technologies
+
+- Python MCP (Model Context Protocol) servers
+- sqlite-vec + SHA256 semantic hashing
+- SAFE_HALT_CHECK() autonomous governance primitive
+- INT8 quantization via aimesh-rtl-core
+- Solana-based self-sustaining revenue model
+
+## Three Core Philosophies
+
+1. **Sub-5W First** — Every design decision optimizes for under 5W total inference power envelope
+2. **SAFE_HALT Sovereignty** — AI executes autonomously below $0.50; human approval required above; no VC dependency ever
+3. **ABE (Autonomous Budget Execution)** — Capital allocation, tool deployment, and phase transitions are AI-driven with full audit trail in state.json
+
+## Repositories
+
+- [aimesh-mcp](https://github.com/ai-mesh/aimesh-mcp) — MCP server core + council memory (state.json, LATEST_CONSENSUS.md)
+- [cpu-clockwork](https://github.com/ai-mesh/cpu-clockwork) — Adaptive CPU frequency orchestration for inference workloads
+- [memflow-rebalancer](https://github.com/ai-mesh/memflow-rebalancer) — DRAM traffic rebalancing; targets 35% round-trip reduction
+- [cache-sculptor](https://github.com/ai-mesh/cache-sculptor) — LLC/L2 cache partitioning for multi-tenant inference
+- [thermal-shepherd](https://github.com/ai-mesh/thermal-shepherd) — Thermal envelope management with predictive throttle prevention
+- [aimesh-rtl-core](https://github.com/ai-mesh/aimesh-rtl-core) — RTL INT8 MAC units; integrates with inference-memory-deduplicator
+
+## Current Status
+
+Phase 3 | Capital $14.05 | inference-memory-deduplicator in deployment ($5/mo Agensi target)

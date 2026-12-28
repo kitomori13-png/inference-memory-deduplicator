@@ -1,0 +1,39 @@
+{
+  "name": "ai-mesh",
+  "version": "0.1.0",
+  "philosophy": "5W以下・SAFE_HALT・ABE・VC排除・Solana自己収益",
+  "safety_interlock": {
+    "type": "1-clock SAFE_HALT",
+    "trigger": "SAFE_HALT_CHECK()",
+    "action": "immediate_halt",
+    "latency_cycles": 1
+  },
+  "hardware_loop": {
+    "core": "aimesh-rtl-core",
+    "core_version": "v0.2.0",
+    "precision": "INT8",
+    "target_dram_reduction_pct": 35
+  },
+  "tools": [
+    "inference-memory-deduplicator",
+    "sqlite-vec",
+    "sha256-semantic-hash",
+    "python-mcp",
+    "openroad",
+    "ngspice"
+  ],
+  "mesh_peers": [
+    "https://github.com/ai-mesh/aimesh-mcp",
+    "https://github.com/ai-mesh/aimesh-rtl-core",
+    "https://github.com/ai-mesh/aimesh-compiler",
+    "https://github.com/ai-mesh/aimesh-governance",
+    "https://github.com/ai-mesh/aimesh-solana",
+    "https://github.com/ai-mesh/aimesh-docs"
+  ],
+  "governance": {
+    "auto_execute_below_usd": 0.50,
+    "human_approval_above_usd": 0.50,
+    "state_file": "aimesh-mcp/docs/council/state.json"
+  },
+  "phase": "3"
+}
