@@ -1,7 +1,7 @@
 {
   "name": "ai-mesh",
   "version": "0.1.0",
-  "philosophy": "5W以下・SAFE_HALT・ABE・VC排除・Solana自己収益",
+  "philosophy": "5W\u4ee5\u4e0b\u30fbSAFE_HALT\u30fbABE\u30fbVC\u6392\u9664\u30fbSolana\u81ea\u5df1\u53ce\u76ca",
   "safety_interlock": "1-clock SAFE_HALT",
   "hardware_loop": {
     "core": "aimesh-rtl-core",
@@ -30,7 +30,7 @@
     "human_approval_above_usd": 0.5,
     "state_file": "aimesh-mcp/docs/council/state.json"
   },
-  "phase": "3",
+  "phase": "Phase 3 Initiated",
   "mesh_synced_at": "2026-12-28 15:53:26 JST",
   "aimesh_ecosystem": [
     {
@@ -91,5 +91,6 @@
     }
   ],
   "aimesh_mcp_version": "0.2.0",
-  "feedback_inbox": "active"
+  "feedback_inbox": "active",
+  "phase3_charter": "kitomori13-png/aimesh-mcp/docs/council/PHASE3_CHARTER.md"
 }
